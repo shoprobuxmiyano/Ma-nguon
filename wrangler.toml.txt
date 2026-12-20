@@ -1,0 +1,19 @@
+name = "hosting"
+main = "worker.js"
+compatibility_date = "2026-12-11"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[triggers]
+crons = ["*/3 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "robux-shop-db"
+database_id = "10963be4-8c29-4a1b-a961-37c7b415ab8d"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "5c6f802ab1424fcea3073aee772efad4"
