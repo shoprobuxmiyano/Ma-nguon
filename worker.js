@@ -42,68 +42,68 @@ async function readJsonBody(request) {
 }
 
 function getApibankToken(env) {
-  return String((env && (env.APIBANK_TOKEN || env.APIBANK_API_KEY)) || "").trim();
+  return  String ( ( env && ( env . APIBANK_TOKEN || env . APIBANK_API_KEY ) ) || "" ) . trim ( ) ;
 }
 
-function getApibankHistoryUrl(env) {
-  const custom = String((env && env.APIBANK_HISTORY_URL) || "").trim();
-  if (custom) return custom;
-  const tok = getApibankToken(env);
-  return tok ? `https://apibank.com.vn/v3/mbbank/transhistory/${encodeURIComponent(tok)}` : "";
+hàm  getApibankHistoryUrl ( env )  {
+  const  custom = String ( ( env && env . APIBANK_HISTORY_URL ) || "" ) . trim ( ) ;
+  nếu  ( tùy chỉnh )  trả về  tùy chỉnh ;
+  const  tok = getApibankToken ( env ) ;
+  return  tok ? `https://apibank.com.vn/v3/mbbank/transhistory/ ${ encodeURIComponent ( tok ) } ` : "" ;
 }
 
-function getSepayApiKey(env) {
-  return String((env && env.SEPAY_API_KEY) || "").trim();
+hàm  getSepayApiKey ( env )  {
+  return  String ( ( env && env . SEPAY_API_KEY ) || "" ) . trim ( ) ;
 }
 
-function hasDb(env) {
-  return Boolean(env && env.DB && typeof env.DB.prepare === "function");
+hàm  hasDb ( env )  {
+  return  Boolean ( env && env . DB && typeof  env . DB . prepare === "function" ) ;
 }
 
-function getKvBinding(env) {
-  if (!env) return null;
-  const kv = env.SHOP_KV || env.KV || null;
-  if (kv && typeof kv.get === "function" && typeof kv.put === "function") {
-    return kv;
+hàm  getKvBinding ( env )  {
+  if  ( ! env )  return  null ;
+  const  kv = env.SHOP_KV || env.KV || null ;​​​​
+  if  ( kv && typeof  kv . get === "function" && typeof  kv . put === "function" )  {
+    trả về  kv ;
   }
-  return null;
+  trả về  null ;
 }
 
-function hasKv(env) {
-  return Boolean(getKvBinding(env));
+hàm  hasKv ( env )  {
+  trả về  Boolean ( getKvBinding ( env ) ) ;
 }
 
-function isKvQuotaOrError(err) {
-  const msg = String((err && err.message) || err || "").toLowerCase();
-  return (
-    msg.includes("limit exceeded") ||
-    msg.includes("kv put()") ||
-    msg.includes("quota") ||
-    msg.includes("429") ||
-    msg.includes("too many requests")
-  );
+hàm  isKvQuotaOrError ( err )  {
+  const  msg = String ( ( err && err . message ) || err || "" ) . toLowerCase ( ) ;
+  trả về  (
+    msg . includes ( "limit exceeded" ) ||
+    msg . includes ( "kv put()" ) ||
+    msg . includes ( "quota" ) ||
+    msg . includes ( "429" ) ||
+    tin nhắn . bao gồm ( "quá nhiều yêu cầu" )
+  ) ;
 }
 
-async function safeKvGet(env, key, type = "text") {
-  const kv = getKvBinding(env);
-  if (!kv) return null;
-  try {
-    return type === "json" ? await kv.get(key, "json") : await kv.get(key);
-  } catch {
-    return null;
+ hàm  bất đồng bộ safeKvGet ( env , key , type = "text" )  {
+  const  kv = getKvBinding ( env ) ;
+  nếu  ( ! kv )  trả về  null ;
+  thử  {
+    return  type === " json " ? await  kv.get ( key , " json " ) : await kv.get ( key ) ; 
+  }  nắm lấy  {
+    trả về  null ;
   }
 }
 
-async function safeKvPut(env, key, value, opts) {
-  const kv = getKvBinding(env);
-  if (!kv) return false;
-  try {
-    if (opts) await kv.put(key, value, opts);
-    else await kv.put(key, value);
-    return true;
-  } catch (err) {
+ hàm  bất đồng bộ safeKvPut ( env , key , value , opts )  {
+  const  kv = getKvBinding ( env ) ;
+  nếu  ( ! kv )  trả về  false ;
+  thử  {
+    if  ( opts )  await  kv . put ( key , value , opts ) ;
+    ngược  lại , chờ  kv.put ( key , value ) ;
+    trả về  giá trị đúng ;
+  } bắt lỗi (err) {
     if (isKvQuotaOrError(err)) return false;
-    return false;
+    Trả về false;
   }
 }
 
